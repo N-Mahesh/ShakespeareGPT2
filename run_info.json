@@ -1,0 +1,27 @@
+{
+  "device": "cuda",
+  "seed": 1337,
+  "timestamp": "2026-01-22 21:30:36",
+  "token_count": 338025,
+  "model": {
+    "n_layer": 12,
+    "n_head": 12,
+    "n_embd": 768,
+    "block_size": 256,
+    "vocab_size": 50257
+  },
+  "objective": "Reach training loss < 0.099999 by memorizing a fixed batch.",
+  "train_stats": {
+    "B": 4,
+    "T": 128,
+    "lr": 0.001,
+    "max_steps": 30000,
+    "target_loss": 0.099999,
+    "final_step": 102,
+    "final_loss": 0.09159709513187408,
+    "best_step": 102,
+    "best_loss": 0.09159709513187408,
+    "elapsed_sec": 16.75584626197815,
+    "log_path": "repo_out/logs/train.log"
+  }
+}
