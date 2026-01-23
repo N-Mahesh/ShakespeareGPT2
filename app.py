@@ -62,20 +62,25 @@ class GPT(nn.Module):
     def __init__(self, config):
         super().__init__()
         self.config = config
-        self.wte = nn.Embedding(config['vocab_size'], config['n_embd'])
-        self.wpe = nn.Embedding(config['block_size'], config['n_embd'])
-        self.h = nn.ModuleList([Block(config) for _ in range(config['n_layer'])])
-        self.ln_f = nn.LayerNorm(config['n_embd'])
+
+        self.transformer = nn.ModuleDict(dict(
+            wte = nn.Embedding(config['vocab_size'], config['n_embd']),
+            wpe = nn.Embedding(config['block_size'], config['n_embd']),
+            h   = nn.ModuleList([Block(config) for _ in range(config['n_layer'])]),
+            ln_f= nn.LayerNorm(config['n_embd']),
+        ))
         self.lm_head = nn.Linear(config['n_embd'], config['vocab_size'], bias=False)
-        self.lm_head.weight = self.wte.weight
+
+        # weight tying
+        self.transformer.wte.weight = self.lm_head.weight
 
     def forward(self, idx):
         B, T = idx.shape
         pos = torch.arange(0, T, device=idx.device)
-        x = self.wte(idx) + self.wpe(pos)
-        for block in self.h:
+        x = self.transformer.wte(idx) + self.transformer.wpe(pos)
+        for block in self.transformer.h:
             x = block(x)
-        x = self.ln_f(x)
+        x = self.transformer.ln_f(x)
         logits = self.lm_head(x)
         return logits
 
